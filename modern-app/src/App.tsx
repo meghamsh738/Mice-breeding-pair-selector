@@ -11,6 +11,7 @@ import {
 import { GuidedTutorial, type TutorialStep } from './GuidedTutorial'
 import exampleCsv from '../example_data/animals.csv?raw'
 import './App.css'
+import './experience.css'
 
 type Breeder = Record<string, string | number | null>
 
@@ -357,7 +358,7 @@ function App() {
         </thead>
         <tbody>
           {pairs.map((pair, index) => (
-            <tr key={pair.Pair_ID}>
+            <tr key={pair.Pair_ID} data-selected={selectedPairId === pair.Pair_ID} data-locked={lockedPairId === pair.Pair_ID}>
               <td>{rankOffset + index + 1}</td>
               <td>{pair.Male}<span className="muted tiny">{pair.Male_Sheet ? ` · ${pair.Male_Sheet}` : ''}</span></td>
               <td>{pair.Female}<span className="muted tiny">{pair.Female_Sheet ? ` · ${pair.Female_Sheet}` : ''}</span></td>
@@ -373,6 +374,7 @@ function App() {
                   {selectable && <button
                     type="button"
                     className={selectedPairId === pair.Pair_ID ? 'accent' : 'ghost'}
+                    aria-pressed={selectedPairId === pair.Pair_ID}
                     disabled={Boolean(lockedPairId)}
                     onClick={() => { setSelectedPairId(pair.Pair_ID); setSelectionReason(''); setError(null) }}
                   >{selectedPairId === pair.Pair_ID ? 'Selected' : 'Select'}</button>}
@@ -451,12 +453,12 @@ function App() {
   )
 
   return (
-    <div className="app-bg">
+    <div className="app-bg breeding-app">
       <header className="panel">
         <div className="lab-head">
           <div>
             <p className="eyebrow">Breeder pairing</p>
-            <h2>Mice Breeding Pair Selector</h2>
+            <h2 className="tool-heading"><Dna className="tool-heading-icon" aria-hidden="true" />Mice Breeding Pair Selector</h2>
         <p className="muted">Confirm the inheritance assumptions, then rank eligible pairs for your target.</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -760,7 +762,15 @@ function App() {
 
             {excludedResults.length > 0 && <div className="today-card">
               <h2>Excluded pairs</h2>
-              {excludedResults.map(pair => <p key={pair.Pair_ID}>{pair.Male} × {pair.Female}: {pair.Reasons?.join(' ')}</p>)}
+              <div className="excluded-pair-list">
+                {excludedResults.map(pair => <div className="excluded-pair-row" key={pair.Pair_ID}>
+                  <div className="excluded-pair-heading">
+                    <strong>{pair.Male} × {pair.Female}</strong>
+                    <span className="pill soft">Excluded</span>
+                  </div>
+                  {pair.Reasons?.map(reason => <p className="muted tiny" key={reason}>{reason}</p>)}
+                </div>)}
+              </div>
             </div>}
 
             {(results?.below_threshold_pairs.length ?? 0) > 0 && <div className="today-card">
