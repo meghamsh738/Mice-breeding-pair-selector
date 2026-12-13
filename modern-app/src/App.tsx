@@ -12,6 +12,7 @@ import { GuidedTutorial, type TutorialStep } from './GuidedTutorial'
 import exampleCsv from '../example_data/animals.csv?raw'
 import './App.css'
 import './experience.css'
+import './overhaul.css'
 
 type Breeder = Record<string, string | number | null>
 
