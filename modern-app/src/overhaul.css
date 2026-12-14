@@ -116,3 +116,141 @@ body .app-bg.breeding-app .pair-candidate[data-selected="true"] { background:#f7
 .breeding-app .needs-review-row strong { font-size:12px; line-height:1.4; }
 .breeding-app .needs-review-row p { margin:0; }
 @media (max-width:560px) { .breeding-app .needs-review-row { grid-template-columns:1fr; gap:3px; } }
+
+/* Candidate review is a record-first two column workspace with a readable lineage diagram. */
+.breeding-app .pair-review-layout {
+  grid-template-columns:minmax(250px,.82fr) minmax(0,1.8fr);
+  gap:14px;
+}
+.breeding-app .candidate-pane,.breeding-app .selected-pair-pane {
+  min-width:0;
+  overflow:visible;
+  padding:13px;
+}
+.breeding-app .candidate-search {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:38px;
+  margin:12px 0 8px;
+  padding:0 10px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:var(--muted);
+}
+.breeding-app .candidate-search .icon { width:16px;height:16px;flex:0 0 16px; }
+.breeding-app .candidate-search input { width:100%;min-width:0;min-height:34px;padding:5px 0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font:12px/1.35 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+.breeding-app .candidate-search:focus-within { border-color:#7996f1;box-shadow:0 0 0 3px #174cf51a; }
+.breeding-app .candidate-filter-tabs {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:2px;
+  padding:3px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#f3f5f8;
+}
+.breeding-app .candidate-filter-tabs button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-width:0;
+  min-height:31px;
+  padding:4px;
+  border:0!important;
+  border-radius:6px;
+  background:transparent!important;
+  color:#566176!important;
+  font-size:10px!important;
+  white-space:nowrap;
+}
+.breeding-app .candidate-filter-tabs button[aria-pressed="true"] { background:#fff!important;color:#163fc5!important;box-shadow:0 1px 3px #14203b20!important; }
+.breeding-app .candidate-filter-tabs button span { color:inherit;font-variant-numeric:tabular-nums;opacity:.72; }
+.breeding-app .candidate-avatar-pair { display:flex;align-items:center;margin-bottom:5px; }
+.breeding-app .candidate-avatar-pair span {
+  display:grid;place-items:center;
+  width:24px;height:24px;
+  border:2px solid #fff;border-radius:50%;
+  background:#b9cdfa;color:#214aab;
+  font-size:9px;font-weight:700;
+}
+.breeding-app .candidate-avatar-pair span+span { margin-left:-6px;background:#d8c5f6;color:#63399f; }
+.breeding-app .pair-candidate-list { max-height:430px;overflow:auto;padding-right:2px; }
+.breeding-app .pair-candidate { padding:9px 10px;background:#fff; }
+.breeding-app .pair-candidate[data-selected="true"] { background:#f3f6ff!important;border-color:#96abed!important;box-shadow:inset 3px 0 #315fe8; }
+.breeding-app .candidate-main { grid-template-columns:minmax(0,1fr) auto; }
+.breeding-app .candidate-identities strong { font-size:12px;line-height:1.35; }
+.breeding-app .candidate-meta { align-items:flex-start;flex-direction:column;margin-top:6px; }
+.breeding-app .candidate-meta .relationship-state { text-align:left; }
+.breeding-app .candidate-actions { margin-top:7px; }
+.breeding-app .comparison-preview-note { margin:9px 0;padding:7px 9px;border-radius:7px;background:#f3f6ff;color:#4f618e;font-size:10px;line-height:1.4; }
+.breeding-app .breeder-comparison {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:13px 0 7px;
+}
+.breeding-app .breeder-family {
+  min-width:0;
+  padding:12px 11px 11px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:linear-gradient(180deg,#fcfdff,#fff 60%);
+}
+.breeding-app .breeder-subject {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  min-width:0;
+  min-height:142px;
+}
+.breeding-app .breeder-mouse { width:min(86%,200px);height:100px;object-fit:contain;flex:0 0 auto; }
+.breeding-app .breeder-mouse.faces-left { transform:scaleX(-1); }
+.breeding-app .breeder-subject-copy { display:grid;gap:3px;min-width:0;text-align:center; }
+.breeding-app .breeder-subject-copy .eyebrow { color:#576784!important;font-size:9px; }
+.breeding-app .breeder-subject-copy strong { color:var(--ink);font-size:14px;overflow-wrap:anywhere; }
+.breeding-app .breeder-subject-copy small { color:var(--muted);font-size:9px;line-height:1.35;overflow-wrap:anywhere; }
+.breeding-app .lineage-trunk { position:relative;height:22px;margin:0 18%; }
+.breeding-app .lineage-trunk::before { position:absolute;top:0;left:50%;height:12px;border-left:1.5px solid #adb8cb;content:""; }
+.breeding-app .lineage-trunk::after { position:absolute;top:12px;right:25%;left:25%;border-top:1.5px solid #adb8cb;content:""; }
+.breeding-app .lineage-trunk span { display:none; }
+.breeding-app .lineage-parents { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+.breeding-app .lineage-node {
+  position:relative;
+  display:grid;
+  align-content:start;
+  gap:3px;
+  min-width:0;
+  min-height:64px;
+  padding:8px 7px;
+  border:1px solid #e4e9f1;
+  border-radius:8px;
+  background:#f7f9fc;
+}
+.breeding-app .lineage-node::before { position:absolute;top:-10px;left:50%;height:9px;border-left:1.5px solid #adb8cb;content:""; }
+.breeding-app .lineage-node .eyebrow { color:#69778e!important;font-size:8px; }
+.breeding-app .lineage-node strong { color:var(--ink);font-size:11px;line-height:1.25;overflow-wrap:anywhere; }
+.breeding-app .lineage-node small { color:var(--muted);font-size:8px;line-height:1.3;overflow-wrap:anywhere; }
+.breeding-app .lineage-node-unknown { border-color:#ecd8ae;background:#fffaf0; }
+.breeding-app .lineage-node-unknown small { color:#8d651b; }
+.breeding-app .genotype-comparison { margin-top:12px; }
+.breeding-app .selected-heading h2 { overflow-wrap:anywhere; }
+.breeding-app .parent-comparison { display:none; }
+@media(max-width:1250px) {
+  .breeding-app .pair-review-layout { grid-template-columns:minmax(230px,.75fr) minmax(0,1.6fr)!important; }
+  .breeding-app .candidate-pane,.breeding-app .selected-pair-pane { padding:11px; }
+}
+@media(max-width:980px) {
+  .breeding-app .pair-review-layout { grid-template-columns:minmax(0,1fr)!important; }
+  .breeding-app .candidate-pane,.breeding-app .selected-pair-pane { padding:14px; }
+  .breeding-app .pair-candidate-list { max-height:330px; }
+}
+@media(max-width:560px) {
+  .breeding-app .breeder-comparison { grid-template-columns:1fr; }
+  .breeding-app .breeder-family { padding:10px; }
+  .breeding-app .candidate-filter-tabs button { font-size:9px!important; }
+}
