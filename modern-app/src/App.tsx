@@ -796,7 +796,7 @@ function App() {
         <section className="panel editor" data-testid="breeding-results-panel">
           <div className="editor-header">
             <div className="title-row">
-              <h1>Results</h1>
+              <h1>{hasResults ? 'Compare records' : 'Results'}</h1>
               <span className={`status-chip ${statusClass}`}>
                 {statusLabel}
               </span>
@@ -810,12 +810,12 @@ function App() {
           </div>
 
           <div className="editor-body">
-            {hasResults && <div className="today-card">
-              <h2>Review candidates</h2>
+            {hasResults && <details className="review-assumptions">
+              <summary>Review assumptions and limits</summary>
               <p className="muted tiny">Review each locus and parent record. Probabilities describe the stated genotype model, not a guaranteed litter outcome.</p>
               <p className="muted tiny">Blank genotype assumption: {results?.assumptions.missing_wildtype_confirmed ? 'confirmed where a gene-library wild type exists' : 'not confirmed'} · Inheritance model: {results?.assumptions.simple_inheritance_confirmed ? 'confirmed' : 'not confirmed'} · Independent assortment: {results?.assumptions.independent_assortment_confirmed ? 'confirmed for combined probability' : 'combined probability withheld'} · Shared-parent exclusion: {results?.assumptions.shared_parent_exclusion_enabled ? 'on' : 'off'}</p>
               <p className="muted tiny">Review saves automatically on this device. Change a target or assumption and calculate again before choosing a pair.</p>
-            </div>}
+            </details>}
 
             {(directPairs.length > 0 || selectedPair || excludedResults.length > 0 || needsReviewPairs.length > 0) && <div className="pair-review-layout">
               <section className="candidate-pane">
