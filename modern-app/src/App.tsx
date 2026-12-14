@@ -304,6 +304,13 @@ function App() {
 
   const selectedPair = directPairs.find(pair => pair.Pair_ID === selectedPairId)
   const rankedPosition = directPairs.findIndex(pair => pair.Pair_ID === selectedPairId)
+  const recordForParent = (id: string, label: string) => breeders.find(record =>
+    [record.breeder_id, record.id, record.breeder_name].some(value => String(value ?? '') === id || String(value ?? '') === label),
+  )
+  const parentRecord = (record: Breeder | undefined, names: string[]) =>
+    names.map(name => String(record?.[name] ?? '').trim()).find(Boolean) ?? ''
+  const selectedMaleRecord = selectedPair ? recordForParent(selectedPair.Male_ID, selectedPair.Male) : undefined
+  const selectedFemaleRecord = selectedPair ? recordForParent(selectedPair.Female_ID, selectedPair.Female) : undefined
   const lockSelectedPair = () => {
     if (!selectedPair) return
     if (rankedPosition > 0 && !selectionReason.trim()) {
@@ -343,7 +350,31 @@ function App() {
     pairs: PairResult[],
     rankOffset = 0,
     selectable = true,
-  ) => (
+  ) => selectable ? (
+    <div className="pair-candidate-list">
+      {pairs.map((pair, index) => (
+        <article className="pair-candidate" key={pair.Pair_ID} data-selected={selectedPairId === pair.Pair_ID} data-locked={lockedPairId === pair.Pair_ID}>
+          <div className="candidate-main">
+            <span className="candidate-rank">{rankOffset + index + 1}</span>
+            <div className="candidate-identities">
+              <strong>{pair.Male} <span aria-hidden="true">×</span> {pair.Female}</strong>
+              <span className="muted tiny">{pair.Male_ID} · {pair.Female_ID}{pair.Male_Sheet || pair.Female_Sheet ? ` · ${[pair.Male_Sheet, pair.Female_Sheet].filter(Boolean).join(' / ')}` : ''}</span>
+            </div>
+            <strong className="candidate-score">{pair.Probability == null ? `${pair.Ranking_Score?.toFixed(2) ?? '—'}%` : `${pair.Probability.toFixed(2)}%`}</strong>
+          </div>
+          <div className="candidate-meta">
+            <div className="candidate-loci">{Object.entries(pair.Locus_Probabilities ?? {}).map(([gene, value]) => <span className="pill soft" key={gene}>{gene} {value.toFixed(1)}%</span>)}</div>
+            <span className={`relationship-state ${pair.Relationship === 'Unresolved' ? 'needs-review' : ''}`}>{pair.Relationship}{pair.Same_Strain ? ' · same strain' : ''}</span>
+          </div>
+          {(pair.Reasons?.length || pair.Assumptions?.length) ? <div className="candidate-notes">{[...(pair.Reasons ?? []), ...(pair.Assumptions ?? [])].map(note => <p className="muted tiny" key={note}>{note}</p>)}</div> : null}
+          <div className="candidate-actions">
+            <button type="button" className={selectedPairId === pair.Pair_ID ? 'accent' : 'ghost'} aria-pressed={selectedPairId === pair.Pair_ID} disabled={Boolean(lockedPairId)} onClick={() => { setSelectedPairId(pair.Pair_ID); setSelectionReason(''); setError(null) }}>{selectedPairId === pair.Pair_ID ? 'Selected' : 'Compare pair'}</button>
+            <button type="button" className="ghost" disabled={Boolean(lockedPairId)} onClick={() => excludePair(pair)}>Exclude</button>
+          </div>
+        </article>
+      ))}
+    </div>
+  ) : (
     <div className="table-wrap">
       <table>
         <thead>
@@ -401,8 +432,8 @@ function App() {
   }
 
   const hasResults = Boolean(results)
-  const statusLabel = loading ? 'Processing' : 'Ready'
-  const statusClass = loading ? 'warning' : 'success'
+  const statusLabel = loading ? 'Processing' : !hasResults ? 'Waiting' : needsReviewPairs.length ? 'Needs review' : 'Ready'
+  const statusClass = loading || !hasResults || needsReviewPairs.length ? 'warning' : 'success'
   const geneCount = Object.values(genes).flat().length
   const tutorialSteps: TutorialStep[] = useMemo(
     () => [
@@ -436,7 +467,7 @@ function App() {
       },
       {
         selector: '[data-testid="process-btn"]',
-        title: 'Find breeder pairs',
+        title: 'Review breeder pairs',
         description: 'Runs pairing against loaded breeders with current genotype constraints.',
       },
       {
@@ -458,9 +489,9 @@ function App() {
       <header className="panel">
         <div className="lab-head">
           <div>
-            <p className="eyebrow">Breeder pairing</p>
-            <h2 className="tool-heading"><Dna className="tool-heading-icon" aria-hidden="true" />Mice Breeding Pair Selector</h2>
-        <p className="muted">Confirm the inheritance assumptions, then rank eligible pairs for your target.</p>
+            <p className="eyebrow">Breeding Pair Selector</p>
+            <h2 className="tool-heading"><Dna className="tool-heading-icon" aria-hidden="true" />Review breeder pairs</h2>
+            <p className="muted">Confirm inheritance assumptions, compare parent records, and review each match.</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className={`status-chip ${statusClass}`}>{statusLabel}</span>
@@ -476,6 +507,15 @@ function App() {
               <FlaskConical className="icon" aria-hidden="true" />
               Colony ready
             </span>
+            <button
+              onClick={handleFindPairs}
+              disabled={loading}
+              data-testid="process-btn"
+              className="accent"
+              type="button"
+            >
+              {loading ? 'Reviewing…' : 'Review selection'}
+            </button>
           </div>
         </div>
       </header>
@@ -575,7 +615,7 @@ function App() {
                 />
               </label>
             </div>
-            <div className="edit-actions">
+            <div className="edit-actions checkbox-options">
               <label className="field checkbox-field">
                 <input type="checkbox" checked={assumeMissingWildtype} onChange={event => { invalidateReview(); setAssumeMissingWildtype(event.target.checked) }} />
                 <span>Assume blank gene values use the configured wild type</span>
@@ -651,21 +691,12 @@ function App() {
           </div>
 
           <div className="sidebar-section">
-            <div className="section-title">Actions</div>
+              <div className="section-title">Review tools</div>
             <div className="edit-actions">
               <GuidedTutorial
                 steps={tutorialSteps}
                 startLabel="Tutorial"
               />
-              <button
-                onClick={handleFindPairs}
-                disabled={loading}
-                data-testid="process-btn"
-                className="accent"
-                type="button"
-              >
-                {loading ? 'Processing…' : 'Find Breeder Pairs'}
-              </button>
               {hasResults && (
                 <button onClick={handleExport} className="ghost" type="button" data-testid="breeding-export-btn">
                   <Download className="icon" aria-hidden="true" />
@@ -697,8 +728,8 @@ function App() {
           <div className="editor-header">
             <div className="title-row">
               <h1>Results</h1>
-              <span className={`status-chip ${hasResults ? 'success' : 'warning'}`}>
-                {hasResults ? 'Ready' : 'Waiting'}
+              <span className={`status-chip ${statusClass}`}>
+                {statusLabel}
               </span>
             </div>
             <div className="chip-row">
@@ -717,32 +748,60 @@ function App() {
               <p className="muted tiny">Review saves automatically on this device. Change a target or assumption and calculate again before choosing a pair.</p>
             </div>}
 
-            {selectedPair && <div className="today-card">
-              <div className="today-head">
-                <div>
-                  <h2>{lockedPairId === selectedPair.Pair_ID ? 'Pair locked' : 'Selected pair'}</h2>
-                  <p className="muted">{selectedPair.Male} × {selectedPair.Female}</p>
-                </div>
-                {lockedPairId === selectedPair.Pair_ID && <span className="pill">Locked for this review</span>}
-              </div>
-              <label className="field">
-                <span className="eyebrow">Reason for this choice</span>
-                <textarea value={selectionReason} onChange={event => setSelectionReason(event.target.value)} disabled={Boolean(lockedPairId)} placeholder="Required when choosing a different eligible pair" />
-              </label>
-              {lockedPairId ? <button className="ghost" type="button" onClick={() => setLockedPairId('')}>Unlock selection</button> : <button className="accent" type="button" onClick={lockSelectedPair}>Lock selected pair</button>}
-            </div>}
-
-            {directPairs.length > 0 && (
-              <div className="today-card">
-                <div className="today-head">
+            {(directPairs.length > 0 || selectedPair) && <div className="pair-review-layout">
+              <section className="candidate-pane">
+                <div className="pane-heading">
                   <div>
-                    <h2>Pairs that can produce the target at each locus</h2>
-                    <p className="muted tiny">Ranked by the confirmed combined probability or, when that assumption is not confirmed, the lowest per-locus probability.</p>
+                    <p className="eyebrow">Eligible matches</p>
+                    <h2>Candidate pairs</h2>
+                    <p className="muted tiny">Ranked under the assumptions confirmed for this review.</p>
                   </div>
+                  <span className="pill soft">{directPairs.length} pairs</span>
                 </div>
-                {renderCandidateTable(directPairs)}
-              </div>
-            )}
+                {directPairs.length > 0 ? renderCandidateTable(directPairs) : <div className="empty compact-empty"><p className="muted">No pair matches all target loci.</p></div>}
+              </section>
+
+              <section className="selected-pair-pane" aria-live="polite">
+                {selectedPair ? <>
+                  <div className="pane-heading selected-heading">
+                    <div>
+                      <p className="eyebrow">{lockedPairId === selectedPair.Pair_ID ? 'Selection locked' : 'Pair review'}</p>
+                      <h2>{selectedPair.Male} <span aria-hidden="true">×</span> {selectedPair.Female}</h2>
+                      <p className="muted tiny">{selectedPair.Relationship ?? 'Relationship not recorded'}{selectedPair.Same_Strain ? ' · same strain' : ''}</p>
+                    </div>
+                    <span className="candidate-score large">{selectedPair.Probability == null ? `${selectedPair.Ranking_Score?.toFixed(2) ?? '—'}%` : `${selectedPair.Probability.toFixed(2)}%`}</span>
+                  </div>
+
+                  <div className="parent-comparison" aria-label="Parent records">
+                    {[{ label: 'Sire', id: parentRecord(selectedMaleRecord, ['sire_id', 'father_id', 'parent1_id']), record: selectedMaleRecord }, { label: 'Dam', id: parentRecord(selectedMaleRecord, ['dam_id', 'mother_id', 'parent2_id']), record: selectedMaleRecord }, { label: 'Sire', id: parentRecord(selectedFemaleRecord, ['sire_id', 'father_id', 'parent1_id']), record: selectedFemaleRecord }, { label: 'Dam', id: parentRecord(selectedFemaleRecord, ['dam_id', 'mother_id', 'parent2_id']), record: selectedFemaleRecord }].map((parent, index) => (
+                      <div className={`parent-record ${parent.id ? '' : 'parent-unknown'}`} key={`${index}-${parent.label}`}>
+                        <span className="eyebrow">{index < 2 ? selectedPair.Male : selectedPair.Female} · {parent.label}</span>
+                        <strong>{parent.id || 'Not recorded'}</strong>
+                        <span className="muted tiny">{parent.id ? 'Parent ID in source' : 'Relationship unresolved'}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="genotype-comparison">
+                    {[{ label: 'Sire genotype', values: selectedPair.Breeder_Genotypes?.Male }, { label: 'Dam genotype', values: selectedPair.Breeder_Genotypes?.Female }].map(({ label, values }) => (
+                      <div className="genotype-column" key={label}>
+                        <span className="eyebrow">{label}</span>
+                        {values && typeof values === 'object' && Object.keys(values).length ? Object.entries(values).map(([gene, genotype]) => <span className="genotype-chip" key={gene}><b>{gene}</b><code>{genotype}</code></span>) : <span className="muted tiny">No genotype recorded</span>}
+                      </div>
+                    ))}
+                  </div>
+
+                  {selectedPair.Relationship === 'Unresolved' && <div className="relationship-alert" role="status"><strong>Parent relationship needs review</strong><span>At least one parent ID is missing from the source sheet.</span></div>}
+                  <label className="field selection-reason">
+                    <span className="eyebrow">Reason for this choice</span>
+                    <textarea value={selectionReason} onChange={event => setSelectionReason(event.target.value)} disabled={Boolean(lockedPairId)} placeholder="Required when choosing a different eligible pair" />
+                  </label>
+                  <div className="selection-actions">
+                    <span className="muted tiny">{rankedPosition > 0 ? 'This choice is outside the top-ranked result.' : 'Top-ranked eligible pair.'}</span>
+                    {lockedPairId ? <button className="ghost" type="button" onClick={() => setLockedPairId('')}>Unlock selection</button> : <button className="accent" type="button" onClick={lockSelectedPair}>Lock selected pair</button>}
+                  </div>
+                </> : <div className="empty pair-select-empty"><p className="muted">Select a candidate pair to compare both parent records and review the inheritance estimates.</p></div>}
+              </section>
+            </div>}
 
             {indirectPairs.length > 0 && (
               <div className="today-card" data-testid="indirect-results">
@@ -756,9 +815,14 @@ function App() {
               </div>
             )}
 
-            {needsReviewPairs.length > 0 && <div className="today-card">
+            {needsReviewPairs.length > 0 && <div className="today-card needs-review-card">
               <h2>Needs review before ranking</h2>
-              {needsReviewPairs.map(pair => <p key={pair.Pair_ID}>{pair.Male} × {pair.Female}: {pair.Reasons?.join(' ')}</p>)}
+              <div className="needs-review-list">
+                {needsReviewPairs.map(pair => <article className="needs-review-row" key={pair.Pair_ID}>
+                  <strong>{pair.Male} <span aria-hidden="true">×</span> {pair.Female}</strong>
+                  <p className="muted tiny">{pair.Reasons?.join(' ')}</p>
+                </article>)}
+              </div>
             </div>}
 
             {excludedResults.length > 0 && <div className="today-card">
@@ -795,7 +859,12 @@ function App() {
               </div>
             )}
 
-            {!results && <div className="empty"><p className="muted">Results will appear here after you review your assumptions and calculate pairings.</p></div>}
+            {!results && <div className="empty breeding-empty">
+              <p className="eyebrow">Start with breeder records</p>
+              <h2>Compare eligible parents</h2>
+              <p className="muted">Load the example sheet or upload your own records, then confirm the inheritance assumptions before reviewing pairs.</p>
+              <button className="ghost" type="button" onClick={() => { startNewTargetReview(); setExcludedPairs([]); setUseExample(true) }}>Load sample breeders</button>
+            </div>}
 
             {breeders.length > 0 && (
               <div className="today-card">

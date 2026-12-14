@@ -1,38 +1,118 @@
-.breeding-app.app-bg { --lab-line:#d7e0d8; display:block; min-height:100dvh; padding:clamp(24px,3.2vw,52px); background:#fafaf6 !important; }
-.breeding-app > header.panel { position:relative; min-height:170px; margin:0 auto 26px; padding:34px clamp(28px,4vw,58px) !important; overflow:hidden; border:0 !important; border-radius:22px !important; background:#123f3c !important; box-shadow:none !important; }
-.breeding-app > header.panel::after { position:absolute; right:clamp(230px,25vw,390px); bottom:-34px; width:220px; height:170px; content:""; opacity:.95; background:radial-gradient(circle at 50% 15%,#f6d2b8 0 9%,transparent 10%),radial-gradient(circle at 25% 55%,#efc0a2 0 17%,transparent 18%),radial-gradient(circle at 75% 55%,#b4ddce 0 17%,transparent 18%),linear-gradient(#b9ed91,#b9ed91) 50% 26%/3px 35% no-repeat,linear-gradient(90deg,#b9ed91,#b9ed91) 50% 46%/50% 3px no-repeat; filter:drop-shadow(0 12px 12px #061e1b55); }
-.breeding-app > header.panel .lab-head { position:relative; z-index:1; align-items:flex-start; }
-.breeding-app > header.panel .lab-head > div:first-child { max-width:650px; }
-.breeding-app > header.panel :is(.tool-heading,.muted,.eyebrow) { color:#f7fbef !important; }
-.breeding-app > header.panel .eyebrow { color:#b9ed91 !important; }
-.breeding-app > header.panel .tool-heading { margin:5px 0 9px; font:400 clamp(36px,4vw,58px)/1.02 "Iowan Old Style",Georgia,serif !important; letter-spacing:-.045em !important; }
-.breeding-app > header.panel .tool-heading-icon { display:none; }
-.breeding-app > header.panel :is(.pill,.status-chip) { color:#f7fbef !important; background:#ffffff10 !important; border-color:#ffffff35 !important; }
-.breeding-app .app-shell { display:grid; grid-template-columns:minmax(390px,470px) minmax(0,1fr); gap:26px; max-width:1640px; margin:auto; align-items:start; }
-.breeding-app :is(.sidebar.panel,.editor.panel) { height:auto; max-height:none; padding:0 !important; overflow:visible; border:1px solid var(--lab-line) !important; border-radius:18px !important; background:#fffefa !important; box-shadow:0 14px 45px #163c2f0b !important; }
-.breeding-app .sidebar > .lab-head,.breeding-app .editor-header { padding:25px 27px 20px; border-bottom:1px solid var(--lab-line); }
-.breeding-app .sidebar > .lab-head h2,.breeding-app .editor-header h1 { font:400 31px/1.05 "Iowan Old Style",Georgia,serif !important; letter-spacing:-.035em !important; }
-.breeding-app .sidebar-section { margin:0 26px; padding:24px 0; border-top:1px solid var(--lab-line); }
-.breeding-app .sidebar-section:first-of-type { border-top:0; }
-.breeding-app .section-title { margin-bottom:8px; font-size:15px !important; font-weight:680; }
-.breeding-app :is(input,select,textarea,.data-textarea) { min-height:44px; padding:10px 12px !important; border-radius:9px !important; font-size:14px !important; }
-.breeding-app .data-textarea { min-height:178px; line-height:1.55; resize:vertical; }
-.breeding-app :is(.field-row,.template-row) { gap:10px !important; }
-.breeding-app :is(.pill,.ghost) { min-height:36px; padding:8px 11px; }
-.breeding-app .checkbox-field { display:grid !important; grid-template-columns:22px minmax(0,1fr); align-items:start; gap:9px; padding:10px 0; }
-.breeding-app .checkbox-field input { min-height:18px; width:18px; }
-.breeding-app [data-testid="process-btn"] { min-height:48px; padding:12px 20px; border-radius:10px !important; font-size:15px; font-weight:670; }
-.breeding-app .editor-body { padding:27px; min-height:610px; }
-.breeding-app .today-card { margin-bottom:18px; padding:22px; border:1px solid var(--lab-line) !important; border-radius:14px !important; box-shadow:none !important; }
-.breeding-app .empty { display:grid; place-items:center; min-height:480px; padding:45px; text-align:center; background:radial-gradient(circle at 50% 40%,#e6f1e7,transparent 38%); }
-.breeding-app .empty::before { width:220px; height:150px; content:""; background:radial-gradient(circle at 50% 14%,#f4cfb4 0 8%,transparent 9%),radial-gradient(circle at 24% 58%,#efbda1 0 18%,transparent 19%),radial-gradient(circle at 76% 58%,#addaca 0 18%,transparent 19%),linear-gradient(#83a99b,#83a99b) 50% 26%/3px 35% no-repeat,linear-gradient(90deg,#83a99b,#83a99b) 50% 47%/52% 3px no-repeat; filter:drop-shadow(0 10px 10px #24473d22); }
-.breeding-app .empty p { max-width:40ch; font:400 20px/1.45 "Iowan Old Style",Georgia,serif !important; color:#60736c !important; }
-.breeding-app .table-wrap { border:1px solid var(--lab-line); border-radius:12px; overflow:auto; }
-.breeding-app table { table-layout:auto; }
-.breeding-app .signature { max-width:1640px; margin:28px auto 0; }
-@media (max-width:1050px) { .breeding-app .app-shell { grid-template-columns:1fr; } .breeding-app > header.panel::after { opacity:.4; right:12px; } }
-@media (max-width:620px) { .breeding-app.app-bg { padding:14px; } .breeding-app > header.panel { min-height:0; padding:25px 22px !important; } .breeding-app > header.panel::after,.breeding-app > header.panel .lab-head > div:last-child { display:none !important; } .breeding-app .sidebar-section { margin-inline:18px; } .breeding-app .editor-body { padding:18px; } }
-body .breeding-app.app-bg > header.panel { background:#123f3c !important; }
-body .breeding-app.app-bg > header.panel :is(.tool-heading,.muted,.eyebrow) { color:#f7fbef !important; }
-body .breeding-app.app-bg > header.panel .eyebrow { color:#b9ed91 !important; }
-body .breeding-app.app-bg > header.panel .status-chip { color:#f7fbef !important; background:#ffffff18 !important; border-color:#ffffff42 !important; }
+.breeding-app {
+  --ink:#172033; --muted:#657084; --line:#e1e5ec; --accent:#174cf5; --accent-soft:#edf2ff;
+  --paper:#fff; --warm:#faf8f4; color:var(--ink); background:#f6f7fa!important;
+  gap:14px; padding:18px 22px 24px!important; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.breeding-app .panel { background:var(--paper)!important; color:var(--ink)!important; border:1px solid var(--line)!important; border-radius:12px!important; box-shadow:0 2px 8px #1c29400a!important; }
+.breeding-app>header.panel { display:flex; align-items:center; min-height:66px; padding:12px 18px!important; margin:0; }
+.breeding-app>header.panel .lab-head { width:100%; align-items:center; }
+.breeding-app>header.panel .lab-head>div:first-child { display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; max-width:none; }
+.breeding-app>header.panel .eyebrow { grid-column:1/-1; margin:0 0 2px; color:var(--muted)!important; font-size:10px; letter-spacing:.09em; }
+.breeding-app>header.panel .tool-heading { margin:0; color:var(--ink)!important; font:650 22px/1.15 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; letter-spacing:-.03em!important; }
+.breeding-app>header.panel .tool-heading-icon { color:var(--accent); width:20px; height:20px; }
+.breeding-app>header.panel .muted { display:none; }
+.breeding-app>header.panel .lab-head>div:last-child { align-items:center!important; margin-left:auto; }
+.breeding-app .status-chip,.breeding-app .pill,.breeding-app .ghost { border:1px solid var(--line)!important; border-radius:8px!important; background:#fff!important; color:var(--ink)!important; box-shadow:none!important; letter-spacing:0!important; text-transform:none!important; font:500 12px/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+.breeding-app .status-chip.success { background:#ecf8f0!important; color:#28764a!important; border-color:#cfead8!important; }
+.breeding-app .status-chip.warning { background:#fff7e9!important; color:#95620c!important; border-color:#f1dfbd!important; }
+.breeding-app .accent { border:1px solid var(--accent)!important; border-radius:8px!important; background:var(--accent)!important; color:#fff!important; box-shadow:none!important; font:600 13px/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+.breeding-app .accent:hover:not(:disabled) { background:#103ed1!important; }
+.breeding-app .app-shell { flex:1; min-height:0; grid-template-columns:minmax(290px,330px) minmax(0,1fr)!important; gap:16px; max-width:1680px; width:100%; margin:0 auto; align-items:stretch; }
+.breeding-app :is(.sidebar.panel,.editor.panel) { min-width:0; height:auto; max-height:calc(100dvh - 132px); padding:0!important; overflow:auto; border-radius:12px!important; }
+.breeding-app .sidebar { background:var(--warm)!important; }
+.breeding-app .sidebar>.lab-head,.breeding-app .editor-header { padding:17px 18px 14px; border-bottom:1px solid var(--line); background:transparent!important; }
+.breeding-app .sidebar>.lab-head h2,.breeding-app .editor-header h1 { margin:0; color:var(--ink)!important; font:620 20px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; letter-spacing:-.02em!important; }
+.breeding-app .sidebar>.lab-head .eyebrow { margin-bottom:5px; }
+.breeding-app .sidebar>.lab-head .muted { margin-top:5px; color:var(--muted)!important; font-size:12px; line-height:1.45; }
+.breeding-app .sidebar-section { margin:0 16px; padding:16px 0; border-top:1px solid var(--line); }
+.breeding-app .section-title { margin:0 0 7px; color:var(--ink)!important; font:600 13px/1.35 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; letter-spacing:0!important; text-transform:none!important; }
+.breeding-app .muted { color:var(--muted)!important; line-height:1.45; }
+.breeding-app .tiny { font-size:11px!important; }
+.breeding-app :is(input,select,textarea,.data-textarea) { min-height:36px; padding:8px 10px!important; border:1px solid #d5dae3!important; border-radius:7px!important; color:var(--ink)!important; background:#fff!important; box-shadow:none!important; font:400 12px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+.breeding-app :is(textarea,.data-textarea) { line-height:1.45; resize:vertical; }
+.breeding-app :is(.field-row,.template-row) { gap:8px!important; }
+.breeding-app .chip-row { gap:6px; }
+.breeding-app :is(.pill,.ghost) { min-height:30px; padding:6px 9px; }
+.breeding-app .active-pill { background:var(--accent-soft)!important; color:var(--accent)!important; border-color:#c9d6ff!important; }
+.breeding-app .edit-actions { gap:7px; }
+.breeding-app .editor-body { padding:15px; min-height:0; }
+.breeding-app .editor-body>.empty { min-height:360px; display:grid; place-content:center; padding:28px; border:1px dashed #cbd2de; border-radius:10px; text-align:center; background:#fff!important; }
+.breeding-app .editor-body>.empty p { max-width:40ch; margin:auto; color:var(--muted)!important; font:400 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+.breeding-app .today-card { margin-bottom:12px; padding:14px!important; border:1px solid var(--line)!important; border-radius:10px!important; background:#fff!important; box-shadow:none!important; }
+.breeding-app .today-head { align-items:flex-start; margin-bottom:10px; }
+.breeding-app .today-head h2 { margin:0; color:var(--ink)!important; font:600 15px/1.3 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+.breeding-app .table-wrap { border:1px solid var(--line)!important; border-radius:8px; overflow:auto; background:#fff!important; }
+.breeding-app table { width:100%; border-collapse:collapse; color:var(--ink)!important; }
+.breeding-app thead { background:#f6f7f9!important; }
+.breeding-app th { color:#667085!important; font:600 10px/1.3 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; text-transform:uppercase; letter-spacing:.04em!important; }
+.breeding-app td { color:var(--ink)!important; font-size:11px!important; line-height:1.35; }
+.breeding-app th,.breeding-app td { padding:8px!important; border-bottom:1px solid #edf0f4!important; }
+.breeding-app tbody tr:last-child td { border-bottom:0!important; }
+.breeding-app .pair-review-layout { display:grid; grid-template-columns:minmax(300px,.85fr) minmax(340px,1.15fr); gap:12px; align-items:start; }
+.breeding-app .candidate-pane,.breeding-app .selected-pair-pane { min-width:0; overflow:hidden; padding:14px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.breeding-app .pane-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+.breeding-app .pane-heading .eyebrow { margin:0 0 3px; color:var(--muted)!important; font-size:10px; }
+.breeding-app .pane-heading h2 { margin:0; color:var(--ink)!important; font:650 18px/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+.breeding-app .pane-heading .muted { margin-top:4px; }
+.breeding-app .pair-candidate-list { display:grid; gap:8px; padding-top:10px; }
+.breeding-app .pair-candidate { padding:11px; border:1px solid var(--line); border-radius:8px; background:#fff; transition:background .16s ease,border-color .16s ease; }
+.breeding-app .pair-candidate[data-selected="true"] { background:#f7f9ff!important; border-color:#a9bbff!important; }
+.breeding-app .candidate-main { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:8px; align-items:center; }
+.breeding-app .candidate-rank { display:grid; place-items:center; width:22px; height:22px; border-radius:6px; background:#f1f3f6; color:#687386; font-size:11px; font-weight:650; }
+.breeding-app .candidate-identities { min-width:0; display:grid; gap:3px; }
+.breeding-app .candidate-identities strong { color:var(--ink); font-size:13px; overflow-wrap:anywhere; }
+.breeding-app .candidate-identities .muted { overflow-wrap:anywhere; }
+.breeding-app .candidate-score { padding:5px 8px; border:1px solid #dbe4ff; border-radius:6px; background:#f2f5ff; color:var(--accent); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.breeding-app .candidate-score.large { font-size:16px; padding:7px 10px; }
+.breeding-app .candidate-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:9px; }
+.breeding-app .candidate-loci { display:flex; flex-wrap:wrap; gap:4px; }
+.breeding-app .candidate-loci .pill { min-height:23px; padding:4px 6px; font-size:10px!important; }
+.breeding-app .relationship-state { color:#59667a; font-size:10px; text-align:right; }
+.breeding-app .relationship-state.needs-review { color:#975f0b; }
+.breeding-app .candidate-notes { margin-top:7px; padding:7px 8px; border-radius:6px; background:#fff8ec!important; }
+.breeding-app .candidate-notes p+p { margin-top:3px; }
+.breeding-app .candidate-actions { display:flex; gap:6px; margin-top:9px; }
+.breeding-app .candidate-actions button { min-height:28px; padding:5px 8px; font-size:11px!important; }
+.breeding-app .selected-heading { align-items:center; }
+.breeding-app .parent-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:12px 0; }
+.breeding-app .parent-record { display:grid; gap:5px; min-width:0; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fbfcfe!important; }
+.breeding-app .parent-record .eyebrow { color:#687386!important; font-size:9px; }
+.breeding-app .parent-record strong { color:var(--ink); font-size:14px; overflow-wrap:anywhere; }
+.breeding-app .parent-record.parent-unknown { border-color:#f0d7a8; background:#fff9ee!important; }
+.breeding-app .parent-record.parent-unknown .muted { color:#97620d!important; }
+.breeding-app .genotype-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:11px 0; border-top:1px solid var(--line); }
+.breeding-app .genotype-column { display:grid; align-content:start; gap:5px; }
+.breeding-app .genotype-column>.eyebrow { margin-bottom:2px; color:var(--muted)!important; font-size:9px; }
+.breeding-app .genotype-chip { display:flex; justify-content:space-between; gap:8px; padding:5px 7px; border-radius:6px; background:#f5f7fb!important; font-size:11px; }
+.breeding-app .genotype-chip b { font-weight:550; }
+.breeding-app .genotype-chip code { color:#43516b; }
+.breeding-app .relationship-alert { display:grid; gap:2px; margin:2px 0 9px; padding:9px 10px; border:1px solid #f0d7a8; border-radius:7px; background:#fff9ee!important; color:#795310!important; font-size:11px; }
+.breeding-app .selection-reason { display:grid; gap:5px; margin-top:8px; }
+.breeding-app .selection-reason .eyebrow { color:var(--muted)!important; font-size:10px; }
+.breeding-app .selection-reason textarea { min-height:56px; width:100%; }
+.breeding-app .selection-actions { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; }
+.breeding-app .selection-actions .accent,.breeding-app .selection-actions .ghost { min-height:34px; padding:7px 11px; }
+.breeding-app .pair-select-empty { display:grid; min-height:330px; place-content:center; padding:26px; border:1px dashed #ccd3de; border-radius:8px; text-align:center; }
+.breeding-app .pair-select-empty p { max-width:35ch; }
+.breeding-app .signature { display:none; }
+.breeding-app :is(button,a,input,select,textarea):focus-visible { outline:3px solid #174cf54a!important; outline-offset:2px; }
+@media (max-width:1120px) { .breeding-app .pair-review-layout { grid-template-columns:1fr!important; } }
+@media (max-width:980px) { .breeding-app .app-shell { grid-template-columns:1fr!important; } .breeding-app :is(.sidebar.panel,.editor.panel) { max-height:none; } .breeding-app .pair-review-layout { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
+@media (max-width:650px) { .breeding-app.app-bg { padding:10px!important; } .breeding-app>header.panel { padding:10px 12px!important; } .breeding-app>header.panel .tool-heading { font-size:18px!important; } .breeding-app>header.panel .lab-head>div:last-child .pill { display:none; } .breeding-app .sidebar>.lab-head,.breeding-app .editor-header { padding:13px; } .breeding-app .editor-body { padding:10px; } .breeding-app .pair-review-layout { grid-template-columns:1fr!important; } .breeding-app .parent-comparison,.breeding-app .genotype-comparison { grid-template-columns:1fr 1fr; } }
+@media (prefers-reduced-motion:reduce) { .breeding-app *, .breeding-app *::before,.breeding-app *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+body .app-bg.breeding-app { --tool-accent:#174cf5!important; --tool-accent-soft:#edf2ff!important; background:#f6f7fa!important; color:var(--ink)!important; }
+body .app-bg.breeding-app :is(.eyebrow,.section-title) { color:var(--accent)!important; }
+body .app-bg.breeding-app .sidebar.panel :is(.eyebrow,.section-title),body .app-bg.breeding-app .editor.panel :is(.eyebrow,.section-title) { color:var(--accent)!important; }
+body .app-bg.breeding-app :is(button.primary,button.accent) { background:var(--accent)!important; border-color:var(--accent)!important; color:#fff!important; box-shadow:none!important; }
+body .app-bg.breeding-app .pair-candidate[data-selected="true"] { background:#f7f9ff!important; border-color:#a9bbff!important; }
+[data-testid='tutorial-start-btn'] { position:static!important; inset:auto!important; z-index:1!important; box-shadow:none!important; }
+.breeding-app .checkbox-options { display:flex; flex-direction:column; align-items:stretch; gap:5px!important; }
+.breeding-app .checkbox-field { display:flex; flex-direction:row; align-items:flex-start; gap:8px; margin:0; }
+.breeding-app .checkbox-field span { color:var(--ink)!important; font-size:12px!important; line-height:1.4!important; }
+.breeding-app .checkbox-field input[type="checkbox"] { flex:0 0 16px; }
+.breeding-app .needs-review-card { border-color:#f0d7a8!important; background:#fffdf8!important; }
+.breeding-app .needs-review-list { display:grid; gap:6px; }
+.breeding-app .needs-review-row { display:grid; grid-template-columns:minmax(100px,160px) minmax(0,1fr); align-items:start; gap:8px; padding:9px 10px; border:1px solid var(--line); border-radius:7px; background:#fff; }
+.breeding-app .needs-review-row strong { font-size:12px; line-height:1.4; }
+.breeding-app .needs-review-row p { margin:0; }
+@media (max-width:560px) { .breeding-app .needs-review-row { grid-template-columns:1fr; gap:3px; } }
