@@ -31,8 +31,17 @@ def test_disconnected_workspace_is_not_recreated_or_overwritten(monkeypatch, tmp
     assert not root.exists()
 
     offline.rename(root)
+    # A different disk can mount at the same path. Even a copied writer
+    # file must not allow the old session to write to a different workspace.
+    marker = root / 'workspace.json'
+    original = marker.read_bytes()
+    marker.write_text(json.dumps({**json.loads(original), 'id': 'other-workspace'}))
+    with pytest.raises(RuntimeError, match='workspace is unavailable'):
+        database.add_gene_class_pair('reporter', 'Reporter')
+    assert saved.read_bytes() == previous
+    marker.write_bytes(original)
+
     (root / '.writer.json').write_text(json.dumps({'token': 'different-writer'}))
     with pytest.raises(RuntimeError, match='workspace is unavailable'):
         database.load_database()
     assert saved.read_bytes() == previous
-
