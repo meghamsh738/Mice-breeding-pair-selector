@@ -168,23 +168,33 @@ body .app-bg.breeding-app .pair-candidate[data-selected="true"] { background:#f7
 }
 .breeding-app .candidate-filter-tabs button[aria-pressed="true"] { background:#fff!important;color:#163fc5!important;box-shadow:0 1px 3px #14203b20!important; }
 .breeding-app .candidate-filter-tabs button span { color:inherit;font-variant-numeric:tabular-nums;opacity:.72; }
-.breeding-app .candidate-avatar-pair { display:flex;align-items:center;margin-bottom:5px; }
-.breeding-app .candidate-avatar-pair span {
-  display:grid;place-items:center;
-  width:24px;height:24px;
-  border:2px solid #fff;border-radius:50%;
-  background:#b9cdfa;color:#214aab;
-  font-size:9px;font-weight:700;
-}
-.breeding-app .candidate-avatar-pair span+span { margin-left:-6px;background:#d8c5f6;color:#63399f; }
-.breeding-app .pair-candidate-list { max-height:430px;overflow:auto;padding-right:2px; }
-.breeding-app .pair-candidate { padding:9px 10px;background:#fff; }
-.breeding-app .pair-candidate[data-selected="true"] { background:#f3f6ff!important;border-color:#96abed!important;box-shadow:inset 3px 0 #315fe8; }
-.breeding-app .candidate-main { grid-template-columns:minmax(0,1fr) auto; }
+.breeding-app .candidate-sex-filters { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px; }
+.breeding-app .candidate-sex-filters select { width:100%;min-height:34px;padding:5px 25px 5px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font-size:10px; }
+.breeding-app .candidate-columns { display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 8px 4px;color:#5a667a;font:700 9px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase; }
+.breeding-app .pair-candidate-list { display:grid;gap:0;max-height:430px;overflow:auto;padding-right:2px;border-top:1px solid var(--line); }
+.breeding-app .pair-candidate { position:relative;display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff; }
+.breeding-app .pair-candidate[data-selected="true"] { background:#f3f6ff!important;box-shadow:inset 3px 0 #1e5cf3; }
+.breeding-app .candidate-select-row { display:grid!important;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;min-height:66px;padding:8px 3px 8px 9px!important;border:0!important;background:transparent!important;color:var(--ink)!important;text-align:left; }
+.breeding-app .candidate-select-row:disabled { opacity:1;cursor:default; }
+.breeding-app .candidate-radio { display:grid;place-items:center;width:22px;height:22px;border:1.5px solid #748094;border-radius:50%;color:#fff; }
+.breeding-app .candidate-radio svg { width:14px;height:14px;stroke-width:3; }
+.breeding-app .pair-candidate[data-selected="true"] .candidate-radio { border-color:#1e5cf3;background:#1e5cf3; }
+.breeding-app .candidate-identities { display:grid;gap:1px;min-width:0; }
 .breeding-app .candidate-identities strong { font-size:12px;line-height:1.35; }
-.breeding-app .candidate-meta { align-items:flex-start;flex-direction:column;margin-top:6px; }
-.breeding-app .candidate-meta .relationship-state { text-align:left; }
-.breeding-app .candidate-actions { margin-top:7px; }
+.breeding-app .candidate-identities span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.breeding-app .candidate-score { padding-left:6px;color:#283247;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap; }
+.breeding-app .pair-candidate[data-selected="true"] .candidate-score { color:#164ce2; }
+.breeding-app .candidate-more { position:relative; }
+.breeding-app .candidate-more summary { display:grid;place-items:center;width:28px;height:36px;border-radius:6px;color:#566176;cursor:pointer;list-style:none; }
+.breeding-app .candidate-more summary::-webkit-details-marker { display:none; }
+.breeding-app .candidate-more summary svg { width:17px;height:17px; }
+.breeding-app .candidate-more-menu { position:absolute;right:0;z-index:4;width:max-content;padding:4px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 6px 18px #17223b22; }
+.breeding-app .candidate-more-menu button { min-height:30px;padding:5px 9px;border:0;background:transparent;color:var(--ink);font-size:10px; }
+.breeding-app .candidate-selection-strip { display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;min-height:40px;margin-top:10px;padding:7px 10px!important;border:0!important;border-radius:7px;background:#eef3ff!important;color:#163fc5!important;text-align:left; }
+.breeding-app .candidate-selection-strip span { display:flex;align-items:center;gap:4px;font-weight:700; }
+.breeding-app .candidate-selection-strip svg { width:15px;height:15px;stroke-width:3; }
+.breeding-app .candidate-selection-strip strong { overflow:hidden;color:var(--ink);text-overflow:ellipsis;white-space:nowrap; }
+.breeding-app .candidate-selection-strip u { color:#0645df; }
 .breeding-app .comparison-preview-note { margin:9px 0;padding:7px 9px;border-radius:7px;background:#f3f6ff;color:#4f618e;font-size:10px;line-height:1.4; }
 .breeding-app .breeder-comparison {
   display:grid;

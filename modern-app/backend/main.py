@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -35,6 +36,31 @@ app.add_middleware(
 
 # ==================== GENE DATABASE ====================
 
+def validate_workspace_writer() -> Optional[Path]:
+    """Verify the connected folder and its writer lease without recreating it."""
+    workspace_id = os.environ.get("EASYLAB_WORKSPACE_ID")
+    writer_id = os.environ.get("EASYLAB_WRITER_ID")
+    if not workspace_id and not writer_id:
+        return None
+    try:
+        if not workspace_id or not writer_id or not os.environ.get("EASYLAB_RUNTIME_ROOT"):
+            raise ValueError
+        root = Path(os.environ["EASYLAB_RUNTIME_ROOT"]).expanduser().absolute()
+        marker = root / "workspace.json"
+        lease = root / ".writer.json"
+        data = root / "data"
+        if root.is_symlink() or marker.is_symlink() or lease.is_symlink() or data.is_symlink():
+            raise ValueError
+        metadata = json.loads(marker.read_text())
+        owner = json.loads(lease.read_text())
+        if (metadata.get("format") != "easylab.workspace" or metadata.get("version") != 1
+                or metadata.get("id") != workspace_id or owner.get("token") != writer_id
+                or not data.is_dir()):
+            raise ValueError
+        return root
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        raise RuntimeError("The workspace is unavailable. Reconnect the original drive and retry.") from error
+
 def resolve_gene_database_path(filename: str = "gene_database.json") -> Path:
     """
     Choose a writable location for persisted state.
@@ -45,8 +71,13 @@ def resolve_gene_database_path(filename: str = "gene_database.json") -> Path:
     """
     env_path = os.environ.get("EASYLAB_DATA_PATH") or os.environ.get("EASYLAB_DATA_DIR")
     if env_path:
-        base = Path(env_path)
-        base.mkdir(parents=True, exist_ok=True)
+        base = Path(env_path).expanduser().absolute()
+        workspace_root = validate_workspace_writer()
+        if workspace_root:
+            if base.is_symlink() or workspace_root not in base.parents or not base.is_dir():
+                raise RuntimeError("The workspace is unavailable. Reconnect the original drive and retry.")
+        else:
+            base.mkdir(parents=True, exist_ok=True)
         return base / filename
 
     # Dev / standalone fallback: store next to the modern-app root (writable).
@@ -63,23 +94,48 @@ class GeneDatabase:
         self.create_reverse_mapping()
 
     def load_database(self):
-        if self.path.exists():
-            try:
-                with open(self.path, 'r') as f:
-                    self.transgene_db = json.load(f)
-            except Exception as e:
-                print(f"Error loading gene database: {e}")
-                self.transgene_db = {}
-        else:
+        target = resolve_gene_database_path(self.path.name)
+        if target != self.path:
+            raise RuntimeError("The gene database location changed. Reopen this workspace before continuing.")
+        if not target.exists():
             self.transgene_db = {}
+            return
+        if target.is_symlink():
+            raise RuntimeError("Linked gene database files are not allowed.")
+        try:
+            with target.open('r') as stream:
+                value = json.load(stream)
+            if not isinstance(value, dict):
+                raise ValueError("The gene database must contain an object.")
+            self.transgene_db = value
+        except (OSError, ValueError, TypeError) as error:
+            raise RuntimeError(f"Could not read the gene database: {error}") from error
 
     def save_database(self):
+        target = resolve_gene_database_path(self.path.name)
+        if target != self.path:
+            raise RuntimeError("The gene database location changed. Reopen this workspace before continuing.")
+        temporary_path = None
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.path, 'w') as f:
-                json.dump(self.transgene_db, f, indent=4)
-        except Exception as e:
-            print(f"Error saving gene database: {e}")
+            if target.is_symlink() or target.parent.is_symlink():
+                raise RuntimeError("Linked gene database files are not allowed.")
+            if validate_workspace_writer() is None:
+                target.parent.mkdir(parents=True, exist_ok=True)
+            descriptor, temporary = tempfile.mkstemp(dir=str(target.parent), prefix='.gene-database-', suffix='.tmp')
+            temporary_path = Path(temporary)
+            with os.fdopen(descriptor, 'w') as stream:
+                json.dump(self.transgene_db, stream, indent=4)
+                stream.flush()
+                os.fsync(stream.fileno())
+            validate_workspace_writer()
+            if target.is_symlink():
+                raise RuntimeError("Linked gene database files are not allowed.")
+            os.replace(temporary_path, target)
+        except (OSError, ValueError, TypeError, RuntimeError) as error:
+            raise RuntimeError(f"Could not save the gene database: {error}") from error
+        finally:
+            if temporary_path and temporary_path.exists():
+                temporary_path.unlink()
 
     def create_reverse_mapping(self):
         self.transgene_to_category = {}
@@ -96,6 +152,8 @@ class GeneDatabase:
                     self.wildtype_genotype[gene_lower] = '+/+'
 
     def add_gene_class_pair(self, gene, gene_class):
+        self.load_database()
+        previous = json.loads(json.dumps(self.transgene_db))
         gene = gene.strip().lower()
         gene_class = gene_class.strip().title()
         if gene_class not in self.transgene_db:
@@ -103,7 +161,12 @@ class GeneDatabase:
         if gene not in self.transgene_db[gene_class]:
             self.transgene_db[gene_class].append(gene)
             self.create_reverse_mapping()
-            self.save_database()
+            try:
+                self.save_database()
+            except Exception:
+                self.transgene_db = previous
+                self.create_reverse_mapping()
+                raise
 
 gene_db = GeneDatabase()
 
@@ -325,16 +388,25 @@ async def upload_file(file: UploadFile = File(...)):
             "genes": gene_db.transgene_db
         }
         
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/genes")
 async def get_genes():
-    return gene_db.transgene_db
+    try:
+        gene_db.load_database()
+        gene_db.create_reverse_mapping()
+        return gene_db.transgene_db
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
 
 @app.post("/find-pairs")
 async def find_pairs(request: FindPairsRequest):
     try:
+        gene_db.load_database()
+        gene_db.create_reverse_mapping()
         if request.use_example:
             breeders = load_example_breeders()
         elif request.breeders:
@@ -564,6 +636,8 @@ async def find_pairs(request: FindPairsRequest):
         
     except HTTPException:
         raise
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -708,20 +782,33 @@ async def export_pairs(request: PairRequest):
 
 @app.post("/genes/add")
 async def add_gene(gene: str = Form(...), gene_class: str = Form(...)):
-    gene_db.add_gene_class_pair(gene, gene_class)
-    return {"genes": gene_db.transgene_db}
+    try:
+        gene_db.add_gene_class_pair(gene, gene_class)
+        return {"genes": gene_db.transgene_db}
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
 
 
 @app.post("/genes/delete")
 async def delete_genes(genes: List[str] = Form(...)):
-    for g in genes:
-        g_lower = g.strip().lower()
-        for category, g_list in list(gene_db.transgene_db.items()):
-            if g_lower in g_list:
-                gene_db.transgene_db[category] = [x for x in g_list if x != g_lower]
-    gene_db.create_reverse_mapping()
-    gene_db.save_database()
-    return {"genes": gene_db.transgene_db}
+    try:
+        gene_db.load_database()
+        previous = json.loads(json.dumps(gene_db.transgene_db))
+        for g in genes:
+            g_lower = g.strip().lower()
+            for category, g_list in list(gene_db.transgene_db.items()):
+                if g_lower in g_list:
+                    gene_db.transgene_db[category] = [x for x in g_list if x != g_lower]
+        gene_db.create_reverse_mapping()
+        try:
+            gene_db.save_database()
+        except Exception:
+            gene_db.transgene_db = previous
+            gene_db.create_reverse_mapping()
+            raise
+        return {"genes": gene_db.transgene_db}
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
 
 
 @app.post("/export-breeders")

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Check,
   Database,
   Download,
   Dna,
   FlaskConical,
+  MoreHorizontal,
   RefreshCw,
   Search,
   Upload
@@ -70,6 +72,8 @@ interface SavedBreedingReview {
 }
 
 const REVIEW_STORAGE_KEY = 'easylab-next:breeding:review:v1'
+const folderSessionAtStartup = () => typeof window !== 'undefined'
+  && typeof (window as typeof window & { __easyLabFlush?: unknown }).__easyLabFlush === 'function'
 
 const loadSavedReview = (): Partial<SavedBreedingReview> => {
   try {
@@ -121,6 +125,7 @@ const parseDesiredGenotype = (input: string): Record<string, string> => {
 }
 
 function App() {
+  const [folderMode] = useState(folderSessionAtStartup)
   const [saved] = useState(loadSavedReview)
   const [breeders, setBreeders] = useState<Breeder[]>(saved.breeders ?? [])
   const [genes, setGenes] = useState<Record<string, string[]>>({})
@@ -139,6 +144,8 @@ function App() {
   const [lockedPairId, setLockedPairId] = useState(saved.lockedPairId ?? '')
   const [candidateSearch, setCandidateSearch] = useState('')
   const [candidateFilter, setCandidateFilter] = useState<'all' | 'review' | 'excluded'>('all')
+  const [candidateMale, setCandidateMale] = useState('')
+  const [candidateFemale, setCandidateFemale] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [geneName, setGeneName] = useState('')
@@ -149,7 +156,12 @@ function App() {
   const indirectPairs = results?.indirect_pairs ?? []
   const needsReviewPairs = results?.needs_review_pairs ?? []
   const excludedResults = results?.excluded_pairs ?? []
-  const filteredCandidates = (candidateFilter === 'review' ? needsReviewPairs : candidateFilter === 'excluded' ? excludedResults : directPairs)
+  const candidatePool = candidateFilter === 'review' ? needsReviewPairs : candidateFilter === 'excluded' ? excludedResults : directPairs
+  const candidateMales = Array.from(new Map(directPairs.map(pair => [pair.Male_ID, pair.Male])).entries())
+  const candidateFemales = Array.from(new Map(directPairs.map(pair => [pair.Female_ID, pair.Female])).entries())
+  const filteredCandidates = candidatePool
+    .filter(pair => !candidateMale || pair.Male_ID === candidateMale)
+    .filter(pair => !candidateFemale || pair.Female_ID === candidateFemale)
     .filter(pair => `${pair.Male} ${pair.Female} ${pair.Male_ID} ${pair.Female_ID} ${pair.Relationship ?? ''}`.toLowerCase().includes(candidateSearch.trim().toLowerCase()))
 
   const invalidateReview = () => {
@@ -167,20 +179,33 @@ function App() {
     setAllowUnknownRelationship(false)
   }
 
+  const savedReview = useMemo<SavedBreedingReview>(() => ({
+    breeders, desiredGenotypeText, minProb, useExample, assumeMissingWildtype, confirmSimpleInheritance,
+    confirmIndependentAssortment, excludeSharedParent, allowUnknownRelationship,
+    excludedPairs, results, selectedPairId, selectionReason, lockedPairId
+  }), [allowUnknownRelationship, assumeMissingWildtype, breeders, confirmIndependentAssortment, confirmSimpleInheritance,
+    desiredGenotypeText, excludeSharedParent, excludedPairs, lockedPairId, minProb, results, selectedPairId,
+    selectionReason, useExample])
+  const savedReviewRef = useRef(savedReview)
+  savedReviewRef.current = savedReview
+
   useEffect(() => {
-    const review: SavedBreedingReview = {
-      breeders, desiredGenotypeText, minProb, useExample, assumeMissingWildtype, confirmSimpleInheritance,
-      confirmIndependentAssortment, excludeSharedParent, allowUnknownRelationship,
-      excludedPairs, results, selectedPairId, selectionReason, lockedPairId
-    }
     try {
-      localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(review))
+      localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(savedReview))
     } catch {
       setError('This browser could not save the review on this device.')
     }
-  }, [breeders, desiredGenotypeText, minProb, useExample, assumeMissingWildtype, confirmSimpleInheritance,
-    confirmIndependentAssortment, excludeSharedParent, allowUnknownRelationship,
-    excludedPairs, results, selectedPairId, selectionReason, lockedPairId])
+  }, [savedReview])
+
+  useEffect(() => {
+    if (!folderMode) return
+    const target = window as typeof window & { __easyLabCommitEdits?: () => void }
+    const commit = () => localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(savedReviewRef.current))
+    target.__easyLabCommitEdits = commit
+    return () => {
+      if (target.__easyLabCommitEdits === commit) delete target.__easyLabCommitEdits
+    }
+  }, [folderMode])
 
   useEffect(() => {
     if (useExample) {
@@ -191,13 +216,15 @@ function App() {
 
   const loadGenes = async () => {
     const res = await fetch(`${API_BASE}/genes`)
-    if (res.ok) {
-      setGenes(await res.json())
+    if (!res.ok) {
+      const payload = await res.json().catch(() => ({})) as { detail?: string }
+      throw new Error(payload.detail || 'The gene library could not be opened.')
     }
+    setGenes(await res.json())
   }
 
   useEffect(() => {
-    loadGenes().catch(() => {})
+    loadGenes().catch(issue => setError(issue instanceof Error ? issue.message : 'The gene library could not be opened.'))
   }, [])
 
   const handleUpload = async (file: File) => {
@@ -207,7 +234,10 @@ function App() {
       const formData = new FormData()
       formData.append('file', file)
       const response = await fetch(`${API_BASE}/upload`, { method: 'POST', body: formData })
-      if (!response.ok) throw new Error('Upload failed')
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({})) as { detail?: string }
+        throw new Error(payload.detail || 'Upload failed')
+      }
       const data = await response.json()
       setBreeders(data.breeders || [])
       setGenes(data.genes || {})
@@ -249,7 +279,10 @@ function App() {
           excluded_pairs: specificExclusions
         })
       })
-      if (!response.ok) throw new Error('Pairing failed')
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({})) as { detail?: string }
+        throw new Error(payload.detail || 'Pairing failed')
+      }
       const data = await response.json()
       setResults(data)
       setSelectedPairId('')
@@ -463,29 +496,32 @@ function App() {
   )
 
   const renderCandidateCards = (pairs: PairResult[], excluded = false) => (
-    <div className="pair-candidate-list">
+    <div className="pair-candidate-list" role="list" aria-label="Candidate pairs">
       {pairs.length ? pairs.map(pair => {
         const chosen = selectedPairId === pair.Pair_ID
-        const reviewNeeded = needsReviewPairs.some(candidate => candidate.Pair_ID === pair.Pair_ID) || pair.Relationship === 'Unresolved'
-        return <article className="pair-candidate" key={pair.Pair_ID} data-selected={chosen} data-locked={lockedPairId === pair.Pair_ID}>
-          <div className="candidate-avatar-pair" aria-hidden="true"><span>{pair.Male.slice(0, 1).toUpperCase()}</span><span>{pair.Female.slice(0, 1).toUpperCase()}</span></div>
-          <div className="candidate-main">
+        return <article className="pair-candidate" role="listitem" key={pair.Pair_ID} data-selected={chosen} data-locked={lockedPairId === pair.Pair_ID}>
+          <button
+            type="button"
+            className="candidate-select-row"
+            aria-pressed={chosen}
+            disabled={Boolean(lockedPairId) || excluded}
+            onClick={() => { setSelectedPairId(pair.Pair_ID); setSelectionReason(''); setError(null) }}
+          >
+            <span className="candidate-radio" aria-hidden="true">{chosen && <Check />}</span>
             <div className="candidate-identities">
               <strong>{pair.Male} <span aria-hidden="true">×</span> {pair.Female}</strong>
               <span className="muted tiny">{pair.Male_ID} · {pair.Female_ID}</span>
             </div>
-            <strong className="candidate-score">{pair.Probability == null ? `${pair.Ranking_Score?.toFixed(2) ?? '—'}%` : `${pair.Probability.toFixed(2)}%`}</strong>
-          </div>
-          <div className="candidate-meta">
-            <span className={`relationship-state ${reviewNeeded ? 'needs-review' : ''}`}>{reviewNeeded ? 'Check records' : pair.Relationship ?? 'Relationship not recorded'}</span>
-            <span className="candidate-loci">{Object.entries(pair.Locus_Probabilities ?? {}).map(([gene, value]) => <span className="pill soft" key={gene}>{gene} {value.toFixed(1)}%</span>)}</span>
-          </div>
-          <div className="candidate-actions">
-            {excluded
-              ? <button type="button" className="ghost" onClick={() => removeExclusion(pair)}>Restore pair</button>
-              : <button type="button" className={chosen ? 'accent' : 'ghost'} aria-pressed={chosen} disabled={Boolean(lockedPairId)} onClick={() => { setSelectedPairId(pair.Pair_ID); setSelectionReason(''); setError(null) }}>{chosen ? 'Selected' : 'Compare pair'}</button>}
-            {!excluded && <button type="button" className="ghost" disabled={Boolean(lockedPairId)} onClick={() => excludePair(pair)}>Exclude</button>}
-          </div>
+            <strong className="candidate-score">{scoreDisplay(pair)}</strong>
+          </button>
+          <details className="candidate-more">
+            <summary aria-label={`More actions for ${pair.Male} and ${pair.Female}`}><MoreHorizontal aria-hidden="true" /></summary>
+            <div className="candidate-more-menu">
+              {excluded
+                ? <button type="button" onClick={() => removeExclusion(pair)}>Restore pair</button>
+                : <button type="button" disabled={Boolean(lockedPairId)} onClick={() => excludePair(pair)}>Exclude pair</button>}
+            </div>
+          </details>
         </article>
       }) : <p className="empty compact-empty" role="status">{candidateSearch ? 'No pairs match that search.' : excluded ? 'No excluded pairs in this review.' : candidateFilter === 'review' ? 'No pairs need additional record review.' : 'No eligible pairs match the current targets.'}</p>}
     </div>
@@ -496,8 +532,18 @@ function App() {
     const form = new FormData()
     form.append('gene', gene)
     form.append('gene_class', geneClassValue)
-    await fetch(`${API_BASE}/genes/add`, { method: 'POST', body: form })
-    loadGenes().catch(() => {})
+    try {
+      const response = await fetch(`${API_BASE}/genes/add`, { method: 'POST', body: form })
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({})) as { detail?: string }
+        throw new Error(payload.detail || 'The gene library could not be saved.')
+      }
+      setGenes((await response.json() as { genes: Record<string, string[]> }).genes)
+      setError(null)
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : 'The gene library could not be saved.')
+      throw issue
+    }
   }
 
   const hasResults = Boolean(results)
@@ -751,7 +797,7 @@ function App() {
                 handleAddGene(geneName, geneClass).then(() => {
                   setGeneName('')
                   setGeneClass('')
-                })
+                }).catch(() => {})
               }}
             >
               <Dna className="icon" aria-hidden="true" />
@@ -821,22 +867,26 @@ function App() {
               <section className="candidate-pane">
                 <div className="pane-heading">
                   <div>
-                    <p className="eyebrow">Eligible matches</p>
                     <h2>Candidate pairs</h2>
-                    <p className="muted tiny">Ranked under the assumptions confirmed for this review.</p>
                   </div>
                   <span className="pill soft">{directPairs.length} eligible</span>
                 </div>
                 <label className="candidate-search">
                   <Search className="icon" aria-hidden="true" />
-                  <input aria-label="Search pairs by ID" type="search" placeholder="Search pairs by ID…" value={candidateSearch} onChange={event => setCandidateSearch(event.target.value)} />
+                  <input aria-label="Find animal or pair ID" type="search" placeholder="Find animal or pair ID" value={candidateSearch} onChange={event => setCandidateSearch(event.target.value)} />
                 </label>
                 <div className="candidate-filter-tabs" role="group" aria-label="Filter pairs">
                   <button type="button" aria-pressed={candidateFilter === 'all'} onClick={() => setCandidateFilter('all')}>All <span>{directPairs.length}</span></button>
                   <button type="button" aria-pressed={candidateFilter === 'review'} onClick={() => setCandidateFilter('review')}>Needs review <span>{needsReviewPairs.length}</span></button>
                   <button type="button" aria-pressed={candidateFilter === 'excluded'} onClick={() => setCandidateFilter('excluded')}>Excluded <span>{excludedResults.length}</span></button>
                 </div>
+                <div className="candidate-sex-filters">
+                  <label><span className="sr-only">Filter males</span><select value={candidateMale} onChange={event => setCandidateMale(event.target.value)}><option value="">All males</option>{candidateMales.map(([id, name]) => <option value={id} key={id}>{name} · {id}</option>)}</select></label>
+                  <label><span className="sr-only">Filter females</span><select value={candidateFemale} onChange={event => setCandidateFemale(event.target.value)}><option value="">All females</option>{candidateFemales.map(([id, name]) => <option value={id} key={id}>{name} · {id}</option>)}</select></label>
+                </div>
+                <div className="candidate-columns" aria-hidden="true"><span>Pair</span><span>Lowest locus ↓</span></div>
                 {renderCandidateCards(filteredCandidates, candidateFilter === 'excluded')}
+                {selectedPair && <button className="candidate-selection-strip" type="button" onClick={() => setSelectedPairId(selectedPair.Pair_ID)}><span><Check aria-hidden="true" />Selected</span><strong>{selectedPair.Male} × {selectedPair.Female}</strong><u>Show</u></button>}
               </section>
 
               <section className="selected-pair-pane" aria-live="polite">
